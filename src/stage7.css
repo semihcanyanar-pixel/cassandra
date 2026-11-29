@@ -593,3 +593,6 @@ li.w { display: list-item; }
 .fr-pager { display: flex; flex-direction: column; gap: 10px; min-height: 55vh; touch-action: pan-y; }
 .fr-box { flex: none; width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--muted); display: inline-flex; align-items: center; justify-content: center; }
 .fr-box.on { background: var(--chip-on-bg); border-color: var(--chip-on-bg); color: var(--chip-on-fg); }
+.fr-addrow { display: flex; gap: 10px; }
+.fr-addrow .btn.grow { min-width: 0; }
+.fr-pick { flex: none; width: 56px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }

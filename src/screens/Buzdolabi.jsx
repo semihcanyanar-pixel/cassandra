@@ -53,10 +53,13 @@ export function Buzdolabi({ house, hid, nav }) {
           </div>
         </div>
       ) : (
-        <>
-          <button class="btn wide" onClick={() => nav.go({ n: 'fridge', place })}><IconPlus />{place === 'kozmetik' ? 'Açılan ürün ekle' : 'Açılan ürün ya da yemek ekle'}</button>
-          {items.length > 1 && <button type="button" class="chip" style="min-height:44px" onClick={() => setPicking(true)}>Seç ve taşı</button>}
-        </>
+        <div class="fr-addrow">
+          <button class="btn grow" onClick={() => nav.go({ n: 'fridge', place })}><IconPlus />{place === 'kozmetik' ? 'Açılan ürün ekle' : 'Açılan ürün ya da yemek ekle'}</button>
+          {items.length > 1 && (
+            <button type="button" class="btn fr-pick" aria-label="Seç ve taşı" title="Seç ve taşı" onClick={() => setPicking(true)}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="5" height="5" rx="1.2" /><rect x="3.5" y="15" width="5" height="5" rx="1.2" /><path d="M12 6.5h8.5M12 17.5h8.5M4.8 6.6l1 1 1.6-1.9" /></svg>
+            </button>)}
+        </div>
       )}
 
       {items.length === 0 ? (
