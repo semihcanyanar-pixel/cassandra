@@ -73,7 +73,7 @@ export function Bugun({ session, me, uid, data, house, nav, goTab, onSettings })
     })),
     // fridge items on their last day (tomorrow, today) or past it
     ...house.fridge.filter((x) => x.shelfDays && leftDays(x, t) <= 1).map((x) => ({
-      id: `f${x.id}`, time: null, title: x.name, sub: `${leftText(x, t)} · buzdolabı`, done: false, urgent: true,
+      id: `f${x.id}`, time: null, title: x.name, sub: `${leftText(x, t)} · son tüketim`, done: false, urgent: true,
       tick: () => { if (confirm(`“${x.name}” bitti, listeden kaldırılsın mı?`)) deleteFridge(session.hid, x.id); },
       open: () => { ortakStart.sub = 'fridge'; goTab('ortak'); },
     })),

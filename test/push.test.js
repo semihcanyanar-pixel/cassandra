@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { generateVapid, encryptPayload, b64u, unb64u, sendPush } from '../worker/src/webpush.js';
 import { subscribe, setSchedule, runDue, validSub, sendTest, notifyOthers, setPrefs } from '../worker/src/push.js';
-import { eventItems, medItems, weekItems, buildSchedule, localMs } from '../src/lib/push.js';
+import { eventItems, medItems, weekItems, nudgeItems, buildSchedule, localMs } from '../src/lib/push.js';
 import { parseGo } from '../src/lib/deeplink.js';
 
 const enc = new TextEncoder();
@@ -232,5 +232,27 @@ describe('Hatırlatma: kaç gün önce, saat kaçta', () => {
     expect(sortReminds(['d:1@09:00', 'd:7@09:00', 'd:0@08:00', '30m'])).toEqual(['30m', 'd:0@08:00', 'd:1@09:00', 'd:7@09:00']);
     expect(dayRemind('d:31@25:00')).toBeNull();
     expect(dayRemind('d:400')).toBeNull();
+  });
+});
+
+describe('Gün boyu hatırlatması', () => {
+  const T = '2026-11-05';
+  const now = localMs(T, '10:00');
+  const task = (o) => ({ id: 'a', title: 'x', repeat: 'none', date: T, done: false, ...o });
+  it('tamamlanmamış saatsiz iş varsa 11, 13, 14, 16 saatlerinde bildirim üretir, Bugün ekranına gider', () => {
+    const r = nudgeItems([task()], [], [], T, now, 0);
+    expect(r.map((x) => new Date(x.t).getHours())).toEqual([11, 13, 14, 16]);
+    expect(r[0].go).toBe('bugun');
+    expect(r[0].body).toContain('1 iş');
+  });
+  it('geçmiş saatler atlanır; tamamlanmış, saatli ya da boş gün için bildirim yok', () => {
+    expect(nudgeItems([task()], [], [], T, localMs(T, '13:30'), 0).map((x) => new Date(x.t).getHours())).toEqual([14, 16]);
+    expect(nudgeItems([task({ done: true })], [], [], T, now, 0)).toEqual([]);
+    expect(nudgeItems([task({ remindTime: '09:00' })], [], [], T, now, 0)).toEqual([]);
+  });
+  it('bugün için ortak yapılacak ve son günü gelen ürün de sayılır', () => {
+    const todos = [{ id: 'o', text: 'y', done: false, dueDate: T }];
+    const fridge = [{ id: 'f', name: 'Süt', kind: 'urun', openedOn: '2026-11-03', shelfDays: 2 }];
+    expect(nudgeItems([task()], todos, fridge, T, now, 0)[0].body).toContain('3 iş');
   });
 });

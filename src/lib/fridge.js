@@ -3,6 +3,9 @@ import { diffDays } from './dates.js';
 // Buzdolabı: products that were opened and meals that were cooked, with the date and how many days they can be kept.
 // item: { id, name, kind: 'urun' | 'yemek', openedOn: 'YYYY-MM-DD', shelfDays: number | null }
 export const FRIDGE_KINDS = [{ value: 'urun', label: 'Açılan ürün' }, { value: 'yemek', label: 'Yemek' }];
+// Where an item lives: three swipeable tabs. Older records without `place` count as fridge.
+export const FRIDGE_PLACES = [{ value: 'buzdolabi', label: 'Buzdolabı' }, { value: 'kozmetik', label: 'Kozmetik' }, { value: 'diger', label: 'Diğer' }];
+export const placeOf = (item) => (FRIDGE_PLACES.some((p) => p.value === item.place) ? item.place : 'buzdolabi');
 export const SHELF_QUICK = [1, 2, 3, 5, 7];
 export const DEFAULT_SHELF = { urun: 3, yemek: 3 }; // only a starting suggestion, always editable
 

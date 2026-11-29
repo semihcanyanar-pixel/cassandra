@@ -91,3 +91,12 @@ describe('ortak yapılacak son tarihi', () => {
     expect(todoItems(todos, T, late).find((x) => x.id === 'o-b-2026-11-06').t).toBe(localMs(T, '19:00'));
   });
 });
+
+describe('son tüketim yerleri', () => {
+  it('yeri olmayan eski kayıtlar buzdolabı sayılır', async () => {
+    const { placeOf } = await import('../src/lib/fridge.js');
+    expect(placeOf({})).toBe('buzdolabi');
+    expect(placeOf({ place: 'kozmetik' })).toBe('kozmetik');
+    expect(placeOf({ place: 'x' })).toBe('buzdolabi');
+  });
+});

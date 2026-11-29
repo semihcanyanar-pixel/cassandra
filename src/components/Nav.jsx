@@ -1,11 +1,11 @@
-import { IconToday, IconCalendar, IconNotes, IconShared, IconLock } from '../icons.jsx';
+import { IconToday, IconCalendar, IconNotes, IconHome, IconPerson } from '../icons.jsx';
 
 export const TABS = [
   { key: 'bugun', label: 'Bugün', Icon: IconToday },
   { key: 'takvim', label: 'Takvim', Icon: IconCalendar },
   { key: 'notlar', label: 'Notlar', Icon: IconNotes },
-  { key: 'ortak', label: 'Takip Listesi', Icon: IconShared },
-  { key: 'kisisel', label: 'Kişisel', Icon: IconLock },
+  { key: 'ortak', label: 'Takip Listesi', Icon: IconHome },
+  { key: 'kisisel', label: 'Kişisel', Icon: IconPerson },
 ];
 
 export function Nav({ tab, onChange }) {

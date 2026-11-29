@@ -128,7 +128,7 @@ export function Ortak({ session, house, nav, onSettings }) {
         <h1 style="font-size:40px">Takip Listesi</h1>
       </div>
 
-      <Seg items={[{ value: 'ev', label: 'İhtiyaçlar', badge: openShop || null }, { value: 'todo', label: 'Yapılacaklar', badge: todoOpen.length || null }, { value: 'fridge', label: 'Buzdolabı', badge: urgentCount(house.fridge, today()) || null }, { value: 'ilac', label: 'İlaçlar' }]} value={sub} onChange={setSub} label="Ortak bölüm" />
+      <Seg items={[{ value: 'ev', label: 'Alışveriş', badge: openShop || null }, { value: 'todo', label: 'Yapılacaklar', badge: todoOpen.length || null }, { value: 'fridge', label: 'Son Tüketim', badge: urgentCount(house.fridge, today()) || null }, { value: 'ilac', label: 'İlaçlar' }]} value={sub} onChange={setSub} label="Ortak bölüm" />
 
       {sub === 'ilac' ? <Ilaclar session={session} house={house} nav={nav} /> : sub === 'fridge' ? <Buzdolabi house={house} hid={hid} nav={nav} /> : sub === 'ev' ? (
         <>

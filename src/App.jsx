@@ -51,6 +51,7 @@ function Main({ session }) {
   const data = useUserData(me.uid);
   const house = useHouseData(session.hid);
   const [tab, setTab] = useState('bugun');
+  const [ortakKey, setOrtakKey] = useState(0);
   const [stack, setStack] = useState([]);
   const nav = {
     go: (r) => { setStack((s) => [...s, r]); window.scrollTo(0, 0); },
@@ -94,7 +95,7 @@ function Main({ session }) {
       case 'event': body = <EventForm key={route.id || 'new'} ctx={{ uid, hid: session.hid }} data={data} house={house} id={route.id} scope={route.scope} date={route.date} nav={nav} />; break;
       case 'med': body = <MedForm key={route.id || 'new'} session={session} house={house} id={route.id} nav={nav} />; break;
       case 'listitem': body = <ListItemForm key={`${route.kind}-${route.id}`} hid={session.hid} house={house} kind={route.kind} id={route.id} nav={nav} />; break;
-      case 'fridge': body = <FridgeForm key={route.id || 'new'} hid={session.hid} uid={uid} house={house} id={route.id} nav={nav} />; break;
+      case 'fridge': body = <FridgeForm key={route.id || 'new'} hid={session.hid} uid={uid} house={house} id={route.id} startPlace={route.place} nav={nav} />; break;
       case 'goals': body = <Goals data={data} nav={nav} />; break;
       case 'goal': body = <GoalForm key={route.id || 'new'} uid={uid} data={data} id={route.id} nav={nav} />; break;
       default: body = null;
@@ -103,14 +104,16 @@ function Main({ session }) {
   }
 
   const onSettings = () => nav.go({ n: 'settings' });
+  // Tapping the Takip Listesi icon always opens Alışveriş first (also when that tab is already open).
+  const openTab = (k) => { if (k === 'ortak') { ortakStart.sub = 'ev'; if (tab === 'ortak') setOrtakKey((n) => n + 1); } setTab(k); };
   return (
     <div class="app">
       {tab === 'bugun' && <Bugun session={session} me={me} uid={uid} data={data} house={house} nav={nav} goTab={setTab} onSettings={onSettings} />}
       {tab === 'kisisel' && <Kisisel me={me} data={data} nav={nav} onSettings={onSettings} />}
-      {tab === 'ortak' && <Ortak session={session} house={house} nav={nav} onSettings={onSettings} />}
+      {tab === 'ortak' && <Ortak key={ortakKey} session={session} house={house} nav={nav} onSettings={onSettings} />}
       {tab === 'notlar' && <Notlar me={me} ctx={{ uid, hid: session.hid }} house={house} data={data} nav={nav} onSettings={onSettings} />}
       {tab === 'takvim' && <Takvim me={me} house={house} data={data} nav={nav} onSettings={onSettings} />}
-      <Nav tab={tab} onChange={setTab} />
+      <Nav tab={tab} onChange={openTab} />
     </div>
   );
 }

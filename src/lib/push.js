@@ -2,6 +2,8 @@ import { occurrences, dayRemind, remindsOf } from './events.js';
 import { addDays, fromISO, weekday, DAY_SHORT } from './dates.js';
 import { dosesForDay, medLine } from './meds.js';
 import { tasksForDay, taskDone } from './stats.js';
+import { dueLeft } from './due.js';
+import { leftDays } from './fridge.js';
 
 // Local date + "HH:MM" -> epoch ms (device time zone).
 export function localMs(iso, hhmm) {
@@ -89,6 +91,29 @@ export function todoItems(todos, todayISO, nowMs = Date.now(), days = 14) {
     let at = localMs(before, '09:00');
     if (at < nowMs - 30 * 60_000 && t.dueDate === addDays(todayISO, 1)) at = localMs(todayISO, '19:00');
     out.push({ id: `o-${t.id}-${t.dueDate}`, t: at, title: t.text, body: 'Yarın son gün · ortak yapılacak', go: 'todo' });
+  }
+  return out;
+}
+
+// "Gün boyu" nudges: on days with unfinished untimed items (tasks without a clock time; for today also shared to-dos and
+// fridge items that are due/at their last day) a reminder goes out at each of NUDGE_TIMES. Tapping it opens Bugün.
+// Days after today only count tasks (the other lists are not known that far ahead). Finishing items re-syncs the schedule, which drops the rest.
+export const NUDGE_TIMES = ['11:00', '13:00', '14:00', '16:00'];
+export function nudgeItems(tasks, todos, fridge, todayISO, nowMs = Date.now(), days = 2) {
+  const out = [];
+  for (let i = 0; i <= days; i++) {
+    const iso = addDays(todayISO, i);
+    let n = tasksForDay(tasks || [], iso).filter((t) => !t.remindTime && !taskDone(t, iso)).length;
+    if (i === 0) {
+      n += (todos || []).filter((x) => !x.done && x.dueDate && dueLeft(x.dueDate, iso) <= 1).length;
+      n += (fridge || []).filter((x) => x.shelfDays && leftDays(x, iso) <= 1).length;
+    }
+    if (!n) continue;
+    for (const hhmm of NUDGE_TIMES) {
+      const t = localMs(iso, hhmm);
+      if (t <= nowMs) continue;
+      out.push({ id: `n-${iso}-${hhmm}`, t, title: 'Tamamlanmamış işler var', body: n === 1 ? 'Gün boyu kısmında 1 iş seni bekliyor' : `Gün boyu kısmında ${n} iş seni bekliyor`, go: 'bugun' });
+    }
   }
   return out;
 }

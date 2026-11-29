@@ -21,7 +21,8 @@ export function PushSection({ session }) {
     patchProfile({ medReminderFor: [...next] }).catch((e) => console.error(e));
   };
 
-  const partnerOn = profile?.partnerNotify !== false;
+  const nudgeOn = profile?.nudgeOn !== false;
+  const partnerOn =profile?.partnerNotify !== false;
   const togglePartner = () => {
     const v = !partnerOn;
     patchProfile({ partnerNotify: v }).catch((e) => console.error(e));
@@ -73,6 +74,14 @@ export function PushSection({ session }) {
           <button type="button" class={!partnerOn ? 'chip on' : 'chip'} aria-pressed={!partnerOn} onClick={() => { if (partnerOn) togglePartner(); }}>Kapalı</button>
         </div>
         <div class="sub">Eşin alışveriş listesine ya da ortak yapılacaklara bir şey eklediğinde bu telefona bildirim gelir.</div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:12px">
+        <div class="title-sm">Tamamlanmamış iş hatırlatması</div>
+        <div class="chips" role="group" aria-label="Tamamlanmamış iş hatırlatması">
+          <button type="button" class={nudgeOn ? 'chip on' : 'chip'} aria-pressed={nudgeOn} onClick={() => patchProfile({ nudgeOn: true }).catch((e) => console.error(e))}>Açık</button>
+          <button type="button" class={!nudgeOn ? 'chip on' : 'chip'} aria-pressed={!nudgeOn} onClick={() => patchProfile({ nudgeOn: false }).catch((e) => console.error(e))}>Kapalı</button>
+        </div>
+        <div class="sub">Bugün ekranındaki Gün boyu kısmında tamamlanmamış iş varsa 11:00, 13:00, 14:00 ve 16:00’da bildirim gelir. Dokununca Bugün ekranı açılır.</div>
       </div>
       <div class="card" style="display:flex;flex-direction:column;gap:12px">
         <div class="title-sm">Hangi kişilerin ilaçları hatırlatılsın?</div>

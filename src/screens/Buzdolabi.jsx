@@ -1,16 +1,35 @@
+import { useState, useRef } from 'preact/hooks';
 import { IconPlus, IconTrash } from '../icons.jsx';
 import { EmptyArt } from '../components/EmptyArt.jsx';
+import { Seg } from '../components/Seg.jsx';
 import { today } from '../lib/dates.js';
-import { sortFridge, fridgeState, ageText, leftText } from '../lib/fridge.js';
+import { sortFridge, fridgeState, ageText, leftText, urgentCount, placeOf, FRIDGE_PLACES } from '../lib/fridge.js';
 import { deleteFridge } from '../data.js';
 
 // Buzdolabı: what was opened / cooked and for how many more days it can be eaten. The most urgent items come first.
+export const fridgeStart = { place: 'buzdolabi' }; // remembered while coming back from the form
+
 export function Buzdolabi({ house, hid, nav }) {
   const t = today();
-  const items = sortFridge(house.fridge, t);
+  const [place, setPlaceState] = useState(fridgeStart.place);
+  const setPlace = (v) => { fridgeStart.place = v; setPlaceState(v); };
+  const items = sortFridge(house.fridge.filter((i) => placeOf(i) === place), t);
+  // Swipe sideways to move between the three tabs (a mostly horizontal drag of 60px or more).
+  const start = useRef(null);
+  const onStart = (e) => { const p = e.touches[0]; start.current = [p.clientX, p.clientY]; };
+  const onEnd = (e) => {
+    if (!start.current) return;
+    const p = e.changedTouches[0], dx = p.clientX - start.current[0], dy = p.clientY - start.current[1];
+    start.current = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const i = FRIDGE_PLACES.findIndex((x) => x.value === place);
+    const next = FRIDGE_PLACES[i + (dx < 0 ? 1 : -1)];
+    if (next) setPlace(next.value);
+  };
   return (
-    <>
-      <button class="btn wide" onClick={() => nav.go({ n: 'fridge' })}><IconPlus />Açılan ürün ya da yemek ekle</button>
+    <div class="fr-pager" onTouchStart={onStart} onTouchEnd={onEnd}>
+      <Seg items={FRIDGE_PLACES.map((p) => ({ ...p, badge: urgentCount(house.fridge.filter((i) => placeOf(i) === p.value), t) || null }))} value={place} onChange={setPlace} label="Yer" />
+      <button class="btn wide" onClick={() => nav.go({ n: 'fridge', place })}><IconPlus />{place === 'kozmetik' ? 'Açılan ürün ekle' : 'Açılan ürün ya da yemek ekle'}</button>
 
       {items.length === 0 ? (
         <div class="card empty">
@@ -37,6 +56,6 @@ export function Buzdolabi({ house, hid, nav }) {
         </div>
       )}
       <div class="sub" style="padding:0 4px;line-height:1.45">Süreler senin girdiğin tahminlerdir. Kokusu ya da görünüşü şüpheliyse tarihine bakmadan tüketme.</div>
-    </>
+    </div>
   );
 }
