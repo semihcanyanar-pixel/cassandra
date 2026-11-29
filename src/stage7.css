@@ -591,3 +591,5 @@ li.w { display: list-item; }
 .dn-paper:active i { transform: scale(.85); }
 
 .fr-pager { display: flex; flex-direction: column; gap: 10px; min-height: 55vh; touch-action: pan-y; }
+.fr-box { flex: none; width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--muted); display: inline-flex; align-items: center; justify-content: center; }
+.fr-box.on { background: var(--chip-on-bg); border-color: var(--chip-on-bg); color: var(--chip-on-fg); }
