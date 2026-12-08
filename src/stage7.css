@@ -596,3 +596,5 @@ li.w { display: list-item; }
 .fr-addrow { display: flex; gap: 10px; }
 .fr-addrow .btn.grow { min-width: 0; }
 .fr-pick { flex: none; width: 56px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+/* Lines of a note card never shrink to fit the card height (they overlapped); the card clips the overflow instead. */
+.note-lines > .nl { flex-shrink: 0; }
